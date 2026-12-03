@@ -6,7 +6,14 @@ from data import filter_seen, llmpass, save_sent, save_llm_summary, unsend
 
 def main():
     row = unsend()
-    for link, title, summary in row:
+    for link, title, summary, text in row:
+        if summary is None:
+            try:
+                summary = summarize(text)
+                save_llm_summary(link, summary)
+            except Exception as e: 
+                print(type(e).__name__)
+                continue
         msg = f"{title}\n\n{summary}\n\n{link}"
         message_id = send(msg)
         save_sent(link,message_id)

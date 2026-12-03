@@ -1,7 +1,7 @@
 import sqlite3  
 from sources import getnews
 from datetime import datetime, timezone
-
+from llm import summarize
 
 
 
@@ -68,8 +68,7 @@ def save_llm_summary(link, llm_summary):
 def unsend():
     conn = sqlite3.connect("seen.db")
     cur = conn.cursor()
-    unsend_group =cur.execute("SELECT link, title, llm_summary FROM articles WHERE llm_pass = 1 AND sent IS NOT 1").fetchall()
-
+    unsend_group = cur.execute("SELECT link, title, llm_summary, text FROM articles WHERE llm_pass = 1 AND sent IS NOT 1").fetchall()
     return unsend_group
 
 if __name__ == "__main__":
