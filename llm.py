@@ -33,7 +33,7 @@ def filter_news(items):
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": numbered}
     ]
-    response = client.chat.completions.create(model="qwen3:8b", messages=messages)
+    response = client.chat.completions.create(model=LLM_MODEL, messages=messages)
     raw = response.choices[0].message.content
     selected = []
     for part in raw.replace("\n", ",").split(","):
@@ -51,5 +51,5 @@ def summarize(text):
     messages = [
         {"role": "system", "content": PROMPT2},
         {"role": "user", "content": text}]
-    response = client.chat.completions.create(model="qwen3:8b", messages=messages)
+    response = client.chat.completions.create(model=LLM_MODEL, messages=messages)
     return response.choices[0].message.content
