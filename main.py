@@ -9,7 +9,7 @@ def main():
     for link, title, summary in row:
         msg = f"{title}\n\n{summary}\n\n{link}"
         message_id = send(msg)
-        save_sent(link["link"],message_id)
+        save_sent(link,message_id)
     news = getnews()
     new = filter_seen(news)
     if not new:   
