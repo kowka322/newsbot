@@ -2,6 +2,7 @@ import feedparser
 import re
 import html
 import time
+import requests
 
 def clean(raw):
     text = re.sub(r"<[^>]+>", " ", raw)
@@ -21,7 +22,8 @@ FEEDS = [
 def getnews():
     items = []
     for url in FEEDS:
-        feed = feedparser.parse(url)
+        download = requests.get(url, timeout=15)
+        feed = feedparser.parse(download.content)
         for entry in feed.entries:
             if "content" in entry:
                 text = entry["content"][0]["value"]
