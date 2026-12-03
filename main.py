@@ -1,19 +1,28 @@
 from sources import getnews
 from llm import filter_news, summarize
 from delivery import send
-from data import filter_seen, llmpass, save_sent
+from data import filter_seen, llmpass, save_sent, save_llm_summary, unsend
 
 
 def main():
+    row = unsend()
+    for link, title, summary in row:
+        msg = f"{title}\n\n{summary}\n\n{link}"
+        message_id = send(msg)
+        save_sent(link["link"],message_id)
     news = getnews()
     new = filter_seen(news)
-    if not new:
-        send("No new news")
+    if not new:   
         return
     filtered = filter_news(new)
-    llmpass(new, filtered)
+    llmpass(new, filtered)  
     for item in filtered:
-        summary = summarize(item["descript"])
+        try:
+            summary = summarize(item["descript"])
+            save_llm_summary(item["link"], summary)
+        except Exception as e: 
+            print(type(e).__name__)
+            continue
         msg = f"{item['title']}\n\n{summary}\n\n{item['link']}"
         message_id = send(msg)
         save_sent(item["link"],message_id)

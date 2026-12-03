@@ -8,7 +8,19 @@ from datetime import datetime, timezone
 def filter_seen(items):
     conn = sqlite3.connect("seen.db")
     cur = conn.cursor()
-    cur.execute("CREATE TABLE IF NOT EXISTS articles (link TEXT PRIMARY KEY, title TEXT, text TEXT, source TEXT, published TEXT, time TEXT, llm_pass INTEGER, sent INTEGER, message_id INTEGER)")
+
+    cur.execute("CREATE TABLE IF NOT EXISTS articles ("
+    "message_id INTEGER, "
+    "link TEXT PRIMARY KEY, " 
+    "title TEXT, " 
+    "text TEXT, "
+    "source TEXT, " 
+    "published TEXT, " 
+    "time TEXT, " 
+    "llm_pass INTEGER, " 
+    "sent INTEGER, " \
+    "llm_summary TEXT)")
+
     new = []
     for item in items:
         link = item["link"]
@@ -47,5 +59,20 @@ def save_sent(link, message_id):
         cur.execute("UPDATE articles SET sent = 0 WHERE link = ?",(link,))
     conn.commit()
     
+def save_llm_summary(link, llm_summary):
+    conn = sqlite3.connect("seen.db")
+    cur = conn.cursor()
+    cur.execute("UPDATE OR IGNORE articles SET llm_summary = ? WHERE link = ?", (llm_summary, link,))
+    conn.commit()
+
+def unsend():
+    conn = sqlite3.connect("seen.db")
+    cur = conn.cursor()
+    unsend_group =cur.execute("SELECT link, title, llm_summary FROM articles WHERE llm_pass = 1 AND sent IS NOT 1").fetchall()
+
+    return unsend_group
+
 if __name__ == "__main__":
     print(filter_seen(getnews()))
+
+
