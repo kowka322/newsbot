@@ -22,7 +22,11 @@ FEEDS = [
 def getnews():
     items = []
     for url in FEEDS:
-        download = requests.get(url, timeout=15)
+        try:
+            download = requests.get(url, timeout=15)
+        except Exception as e:
+            print(type(e).__name__)
+            continue
         feed = feedparser.parse(download.content)
         for entry in feed.entries:
             if "content" in entry:
