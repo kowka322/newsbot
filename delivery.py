@@ -2,8 +2,8 @@ import os
 import json
 import requests
 from dotenv import load_dotenv
-
-
+from data import last_update_id
+from data import last
 load_dotenv()
 TOKEN = os.environ.get("BOT_TOKEN")
 CHAT_ID = os.environ.get("CHAT_ID")
@@ -32,13 +32,15 @@ def send(text):
 
 def get_feedback():
     try:
-        r = requests.get(URL_UPD, timeout=15)
+        r = requests.get(URL_UPD, 
+                         params={"offset": last_update_id() + 1},
+                         timeout=15)
     except Exception as e:
         print(type(e).__name__)
         return None
-    answer = r.json()
-    for upd in answer["result"]:
+    feedback = r.json()
+    for upd in feedback["result"]:
         if "callback_query" in upd:
             cq = upd["callback_query"]
-            print(cq["data"], cq["message"]["message_id"])
-            
+            #print(cq["data"], cq["message"]["message_id"])
+        last(upd["update_id"])
